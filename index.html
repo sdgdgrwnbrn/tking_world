@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="normal">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TKing · 奇想收藏馆</title>
+  <meta name="description" content="TKing 的原创角色、插画与漫画作品收藏馆。" />
+  <meta name="theme-color" content="#fffaf5" />
+  <link id="themeNormal" rel="stylesheet" href="styles.css" />
+  <link id="themeScarlet" rel="stylesheet" href="styles-scarlet.css" />
+  <link rel="stylesheet" href="theme-switch.css" />
+  <link rel="stylesheet" href="character-story-ui.css" />
+  <link rel="stylesheet" href="world-video.css" />
+  <link rel="stylesheet" href="memory-atlas.css" />
+  <script src="theme.js"></script>
+</head>
+<body>
+  <div class="stars" aria-hidden="true"></div>
+  <header class="site-header">
+    <a class="logo" href="#top"><img id="siteLogo" src="assets/placeholders/logo.svg" alt="TKing 标志" /><span>TKing 奇想收藏馆</span></a>
+    <nav aria-label="主导航">
+      <a href="#world">世界设定</a><a href="#scenes">作品画廊</a><a href="#characters">角色档案</a><a href="#video">动态故事</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-bg" id="heroBg" aria-hidden="true"></div>
+      <button class="hero-replace" type="button" id="heroReplace">✎ 替换背景</button>
+      <input type="file" id="heroFile" accept="image/*" hidden />
+      <p class="eyebrow">A LITTLE WORLD FULL OF WONDERS</p>
+      <h1>TKing · 奇想收藏馆</h1>
+      <p class="lead">把喜欢的人物、柔软的日常和脑海里的小小故事，收藏成一个可以慢慢探索的世界。</p>
+      <div class="hero-tags"><span>原创角色</span><span>手绘插画</span><span>漫画片段</span><span>温柔幻想</span></div>
+      <div class="hero-actions"><a class="btn primary" href="#world">打开收藏册</a><a class="btn ghost" href="#scenes">浏览作品</a></div>
+      <p class="scroll-hint">SCROLL TO EXPLORE　✦</p>
+    </section>
+
+    <section id="world" class="immersive-world" aria-label="TKing 世界设定">
+      <div class="archive-scene">
+        <div class="archive-map-background" aria-hidden="true"></div>
+        <div class="archive-vignette" aria-hidden="true"></div>
+        <header class="archive-hud">
+          <a class="archive-back" href="#top"><kbd>ESC</kbd><span>返回首页</span></a>
+          <div class="archive-heading">
+            <h2>About my World</h2>
+            <span>磁铁 King · 世界档案</span>
+            <div class="archive-progress"><span id="worldProgressText">已探索 0 / 6</span><span class="archive-track"><i id="worldProgressBar"></i></span></div>
+          </div>
+        </header>
+        <aside class="world-chat" aria-label="循环弹幕">
+          <header class="world-chat-head"><div><strong>✦ 实时弹幕</strong><small>LIVE CHAT</small></div><button type="button" id="chatPause" aria-label="暂停弹幕">Ⅱ</button><button type="button" id="chatEdit" aria-label="编辑弹幕">✎</button></header>
+          <div class="world-chat-window"><div id="chatStream" class="world-chat-stream"></div></div>
+          <div id="chatEditor" class="world-chat-editor" hidden><label for="chatText">编辑弹幕（每行一条）</label><textarea id="chatText" rows="6"></textarea><div><button id="chatCancel" type="button">取消</button><button id="chatSave" type="button">保存</button></div><small id="chatStatus"></small></div>
+        </aside>
+        <div class="world-browser">
+          <div class="world-browser-bar" tabindex="0" role="group" aria-label="拖动标题栏移动窗口，也可用方向键微调" title="按住顶部栏拖动窗口"><span class="browser-dots" aria-hidden="true">● ● ●</span><span class="world-browser-title">♡ &nbsp; TKing · About my World</span><button type="button" id="worldBrowserReset" class="world-browser-reset" title="还原窗口尺寸和位置" aria-label="还原窗口尺寸和位置">↺</button></div>
+          <div class="archive-photo" id="worldBookCover">
+            <video id="worldLoopVideo" muted loop playsinline preload="none" poster="assets/video/world-loop-poster.jpg" aria-label="TKing 世界窗口循环视频">
+              <!-- World window: externally hosted looping video. -->
+              <source id="worldLoopSource" src="https://res.cloudinary.com/bh44iblx/video/upload/322387976096f7f1ac452173a88c6601.mp4" type="video/mp4">
+              <img src="assets/video/world-loop-poster.jpg" alt="TKing 视频预览">
+            </video>
+            <button id="worldLoopStart" class="world-video-start" type="button" hidden aria-label="播放循环视频">▶ 播放视频</button>
+          </div>
+          <button type="button" class="world-browser-resize" title="拖动调整窗口大小" aria-label="拖动调整窗口大小，也可用方向键微调"></button>
+        </div>
+        <form class="world-chat-compose" id="worldChatCompose" aria-label="发送弹幕">
+          <button class="world-compose-heart" id="chatComposeGrip" type="button" title="按住爱心拖动发送框，双击复位" aria-label="拖动发送框，双击或按 Home 复位">♡</button>
+          <input id="worldChatMessage" type="text" aria-label="输入你的弹幕" placeholder="在这里写下你的弹幕..." maxlength="48" autocomplete="off">
+          <button type="submit" id="worldChatSend">发送 <span aria-hidden="true">↗</span></button>
+        </form>
+        <aside class="world-race-card race-ranking-ticker" id="raceForecast" aria-label="赛事排名">
+          <header class="race-card-head" tabindex="0" title="拖动浮窗，双击复位" aria-label="赛事排名，拖动移动，双击复位">
+            <h3>赛事排名</h3>
+          </header>
+          <div class="rank-ticker-viewport" id="raceRankViewport" aria-label="当前展示的赛事队伍"></div>
+        </aside>
+        <aside id="raceDossier" class="world-race-card race-dossier"><header class="dossier-handle" title="拖动档案位置">✦ TEAM ARCHIVE · 拖动</header>          <div class="race-pick-shell"><button type="button" id="racePick" aria-haspopup="dialog" aria-label="Pick Me，调查战队档案"><span class="clue-art" aria-hidden="true"><i class="clue-sheet clue-sheet-back"></i><i class="clue-sheet clue-sheet-middle"></i><i class="clue-photo"><img src="assets/works/pick-me.webp" alt=""></i><i class="clue-thread"></i><i class="clue-tag">TEAM FILES</i></span><span class="clue-copy"><small>TKING / 05 FILES</small><strong>战队线索档案</strong><em>Pick Me · 调查 ↗</em></span></button></div></aside>
+        <p id="mapNoteStatus" class="map-note-status" aria-live="polite">有关磁铁king 的世界</p>
+        <nav class="archive-tabs" aria-label="世界档案视图">
+          <button id="archiveMapTab" type="button" class="is-active" aria-current="page">MAP <span>地图</span></button>
+          <button id="archiveNotesTab" type="button">NOTES <span>六维世界档案</span></button>
+        </nav>
+
+      </div>
+    </section>
+
+    <section id="scenes" class="section">
+      <div class="scene-game-shell collection-desk" aria-label="TKing 作品探索互动面板">
+<div class="collection-desk-stage">
+          <img class="collection-desk-art" src="assets/works/gallery-main.webp" alt="TKing 泰迪熊主题原始插画">
+          <div class="collection-desk-wash" aria-hidden="true"></div>
+          <div class="collection-desk-paper">
+            <div class="collection-desk-paper-inner">
+              <button type="button" class="tk-panel-grip" title="拖动面板；双击恢复位置" aria-label="拖动面板；方向键微调，回车复位">⠿ 拖动面板</button>
+              <div class="collection-desk-menu-head">
+                <button type="button" id="deskChapterPrev" class="collection-desk-arrow" aria-label="上一个作品">‹</button>
+                <div><strong>作品收藏</strong><span id="deskChapterNumber">01 / 04</span></div>
+                <button type="button" id="deskChapterNext" class="collection-desk-arrow" aria-label="下一个作品">›</button>
+              </div>
+              <div class="game-chapter-list collection-desk-list">
+                <a class="game-chapter is-active" data-scene-index="0" href="#scene-1"><img src="assets/works/work-01-p2.webp" alt=""><span><b>Dear Bear</b><small>玩偶伙伴</small></span><i aria-hidden="true">01</i></a>
+                <a class="game-chapter" data-scene-index="1" href="#scene-2"><img src="assets/works/birthday.webp" alt=""><span><b>Birthday</b><small>庆祝时刻</small></span><i aria-hidden="true">02</i></a>
+                <a class="game-chapter" data-scene-index="2" href="#scene-3"><img src="assets/works/cooking.webp" alt=""><span><b>Cooking</b><small>厨房篇</small></span><i aria-hidden="true">03</i></a>
+                <a class="game-chapter" data-scene-index="3" href="#scene-4"><img src="assets/works/hp-party.webp" alt=""><span><b>Sweet Party</b><small>甜点派对</small></span><i aria-hidden="true">04</i></a>
+              </div>
+              <div class="collection-desk-info">
+                <span>Info</span>
+                <p id="sceneActiveHint">点击任意作品，翻开它的另一面。</p>
+              </div>
+              <button type="button" id="deskChapterOpen" class="collection-desk-open">打开作品 <span aria-hidden="true">↗</span></button>
+            </div>
+          </div>
+          <div class="tk-recorder" id="tkingRecorder">
+            <button class="tk-recorder-device" id="tkRecorderOpen" type="button" aria-label="打开录音播放机" aria-haspopup="dialog" title="点击打开录音；也可直接拖动">
+              <span class="tk-reel-deck" aria-hidden="true">
+                <span class="tk-deck-header"><span>TKING / TAPE</span><span class="tk-deck-light"></span></span>
+                <span class="tk-deck-window">
+                  <span class="tk-reel tk-reel-left"><i></i></span>
+                  <span class="tk-tape-path"></span>
+                  <span class="tk-reel tk-reel-right"><i></i></span>
+                  <span class="tk-deck-head"></span>
+                </span>
+                <span class="tk-deck-footer"><span class="tk-deck-bars"></span><span class="tk-deck-play">▶</span></span>
+              </span>
+              <span class="tk-device-title">录音播放机 <span aria-hidden="true">↗</span></span>
+            </button>
+            <button class="tk-recorder-grip" type="button" title="拖动播放机；双击复位" aria-label="拖动播放机；方向键微调，回车复位">⠿ 拖动</button>
+          </div>
+          <div class="collection-console" role="button" tabindex="0" aria-label="打开磁铁 King 的像素卧室">
+            <div class="collection-console-shadow"></div>
+            <div class="scarlet-tv-shell" aria-hidden="true"><div class="scarlet-tv-screen"></div></div>
+            <div class="collection-console-lid">
+              <div class="collection-console-lens"></div>
+              <div class="collection-console-speaker left"></div>
+              <div class="collection-console-speaker right"></div>
+              <div class="collection-console-top-display"></div>
+            </div>
+            <div class="collection-console-hinge"></div>
+            <div class="collection-console-base">
+              <div class="collection-console-stick"></div>
+              <div class="collection-console-dpad"></div>
+              <div class="collection-console-bottom-display"></div>
+              <div class="collection-console-buttons"><i></i><i></i><i></i><i></i></div>
+              <div class="collection-console-indicators"><i></i><i></i></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="gallery grid-4 tk-ticket-gallery" aria-label="悬挂作品收藏">
+        <figure class="card lightbox-item" id="scene-1" data-desc="以泰迪熊与 TKing 为中心的温暖插画，画面加入了多个玩偶和伙伴形象，像一页关于陪伴与收藏的角色手帐。" data-keywords="泰迪熊 / 陪伴 / 角色日常" data-behind="这张作品适合作为角色世界的入口：通过玩偶、拥抱和手写标题，建立温柔、亲近的第一印象。">
+          <img src="assets/works/work-01-p2.webp" alt="作品 01" /><figcaption><span>作品 01</span><small>Dear Bear · 玩偶伙伴</small></figcaption>
+          <button class="tk-ticket-stub" type="button" aria-label="打开票根">
+            <span class="tk-stub-copy"><strong>打开票根</strong><small>OPEN TICKET</small></span><i class="tk-stub-barcode" aria-hidden="true"></i><i class="tk-stub-arrow" aria-hidden="true">↘</i>
+          </button>
+        </figure>
+        <figure class="card lightbox-item" id="scene-2" data-desc="以庆祝氛围为主题的角色插画，使用彩旗、星星、蛋糕与柔和色彩营造生日般的仪式感。" data-keywords="庆祝 / 星星 / 生日氛围" data-behind="画面以中心人物为视觉焦点，周围装饰形成环绕式构图，让角色像站在自己的小小庆典中。">
+          <img src="assets/works/birthday.webp" alt="角色生日主题插画" /><figcaption><span>作品 02</span><small>Birthday · 庆祝时刻</small></figcaption>
+          <button class="tk-ticket-stub" type="button" aria-label="打开票根">
+            <span class="tk-stub-copy"><strong>打开票根</strong><small>OPEN TICKET</small></span><i class="tk-stub-barcode" aria-hidden="true"></i><i class="tk-stub-arrow" aria-hidden="true">↘</i>
+          </button>
+        </figure>
+        <figure class="card lightbox-item" id="scene-3" data-desc="角色化身料理主题造型，周围摆放丰富食物与厨具，画面通过食物的形状和颜色增加热闹感。" data-keywords="料理 / 食物 / 角色扮演" data-behind="这张作品把角色放进不同主题情境中，用服装变化和道具建立趣味性。">
+          <img src="assets/works/cooking.webp" alt="TKing 厨房料理主题插画" /><figcaption><span>作品 03</span><small>Cooking · 厨房篇</small></figcaption>
+          <button class="tk-ticket-stub" type="button" aria-label="打开票根">
+            <span class="tk-stub-copy"><strong>打开票根</strong><small>OPEN TICKET</small></span><i class="tk-stub-barcode" aria-hidden="true"></i><i class="tk-stub-arrow" aria-hidden="true">↘</i>
+          </button>
+        </figure>
+        <figure class="card lightbox-item" id="scene-4" data-desc="以粉色、奶油黄和灰蓝色为主的派对主题插画，角色与猫咪伙伴、甜点和游戏化界面元素共同出现。" data-keywords="派对 / 甜点 / 游戏感" data-behind="这张作品把角色插画与游戏界面符号结合，像是一张角色主题活动海报。">
+          <img src="assets/works/hp-party.webp" alt="角色派对与甜点插画" /><figcaption><span>作品 04</span><small>HP · 甜点派对</small></figcaption>
+          <button class="tk-ticket-stub" type="button" aria-label="打开票根">
+            <span class="tk-stub-copy"><strong>打开票根</strong><small>OPEN TICKET</small></span><i class="tk-stub-barcode" aria-hidden="true"></i><i class="tk-stub-arrow" aria-hidden="true">↘</i>
+          </button>
+        </figure>
+      </div>
+      <p class="note">点击票根，在聚光灯下撕取票根后阅读作品故事。</p>
+      <div class="tk-ticket-rail-controls"><button type="button" id="tkRestoreTickets" title="恢复当前模式下的全部票根，不会清除已保存的故事" disabled>↺ 恢复票根</button></div>
+    </section>
+
+    <section id="characters" class="section">
+      <div class="section-head tk-retired-banner" hidden aria-hidden="true">
+        <div class="section-banner" id="bannerCharacters">
+          <img src="assets/works/character-lineup.webp" alt="TKing 角色形象展示" />
+          <div class="banner-shade"></div>
+          <div class="banner-title"><span class="num">03</span><h2>角色档案</h2><p>CHARACTER ARCHIVE · 认识故事里的主角与伙伴</p></div>
+          <button class="banner-replace" type="button" data-banner="bannerCharacters">✎ 替换头图</button>
+          <input class="banner-file" type="file" accept="image/*" data-banner="bannerCharacters" hidden />
+        </div>
+      </div>
+      <div class="tk-story-archive" id="tkStoryArchive">
+        <div class="tk-story-header">
+          <div class="tk-story-webs" aria-hidden="true">
+            <canvas class="tk-story-web tk-story-web-left" width="560" height="300"></canvas>
+            <canvas class="tk-story-web tk-story-web-right" width="560" height="300"></canvas>
+          </div>
+          <div class="tk-story-masthead">
+            <div class="tk-story-title" role="heading" aria-level="2">
+              <span class="tk-story-title-en">CHARACTER ARCHIVE</span>
+              <span class="tk-story-title-cn">角色档案</span>
+            </div>
+            <div class="tk-story-rail" aria-hidden="true">
+              <i class="tk-story-rail-core"></i><i class="tk-story-rail-spark"></i>
+              <i class="tk-story-rail-end"></i>
+            </div>
+            <span class="tk-story-hint"><i class="tk-story-hint-dot" aria-hidden="true"></i> 点击档签查看原画</span>
+          </div>
+          <div class="tk-story-tabs" aria-label="角色故事原画索引">
+            <button class="tk-story-tab" type="button" data-story-index="0" aria-label="查看情绪篇原画" aria-controls="tkStoryEmotion lightbox" aria-haspopup="dialog">
+              <span class="tk-story-tab-sheen" aria-hidden="true"></span><span class="tk-story-icon tk-story-icon-pulse" aria-hidden="true"><i></i></span>
+              <span class="tk-story-label">情绪篇<span class="tk-story-format">EMOTION</span></span>
+              <span class="tk-story-arrow" aria-hidden="true">↗</span><span class="tk-story-link" aria-hidden="true"></span>
+            </button>
+            <button class="tk-story-tab tk-story-feature" type="button" data-story-index="1" aria-label="查看角色主视觉原画" aria-controls="tkStoryPortrait lightbox" aria-haspopup="dialog">
+              <span class="tk-story-tab-sheen" aria-hidden="true"></span><span class="tk-story-icon tk-story-icon-spark" aria-hidden="true"><i></i></span>
+              <span class="tk-story-label">角色主视觉<span class="tk-story-format">PORTRAIT</span></span>
+              <span class="tk-story-arrow" aria-hidden="true">↗</span><span class="tk-story-link" aria-hidden="true"></span>
+            </button>
+            <button class="tk-story-tab" type="button" data-story-index="2" aria-label="查看礼物篇原画" aria-controls="tkStoryGift lightbox" aria-haspopup="dialog">
+              <span class="tk-story-tab-sheen" aria-hidden="true"></span><span class="tk-story-icon tk-story-icon-gift" aria-hidden="true"><i></i></span>
+              <span class="tk-story-label">礼物篇<span class="tk-story-format">GIFT</span></span>
+              <span class="tk-story-arrow" aria-hidden="true">↗</span><span class="tk-story-link" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+        <div class="char-story-gallery" aria-label="TKing 角色档案故事插画">
+        <figure id="tkStoryEmotion" class="media-card char-story-item lightbox-item">
+          <img src="assets/works/character-emotion.webp" alt="TKing 黑白情绪漫画" />
+          <figcaption>情绪篇 · 黑白漫画</figcaption>
+        </figure>
+        <figure id="tkStoryPortrait" class="media-card char-story-item char-story-center lightbox-item">
+          <img src="assets/works/character-color.webp" alt="TKing 彩色角色形象合集" />
+          <figcaption>角色主视觉 · 彩色设定</figcaption>
+        </figure>
+        <figure id="tkStoryGift" class="media-card char-story-item lightbox-item">
+          <img src="assets/works/character-gift.webp" alt="TKing 黑白礼物漫画" />
+          <figcaption>礼物篇 · 黑白漫画</figcaption>
+        </figure>
+        </div>
+      </div>
+      <section class="city-atlas tk-memory-atlas" id="cityAtlas" aria-label="TKing 奇想记忆档案"></section>
+      <div class="gallery grid-4">
+        <figure class="card portrait char-card" data-behind="角色在星星与流动光带之间安静地进入梦境，画面以蓝绿色夜空、奶油黄星光和柔和线条营造轻盈氛围。">
+          <div class="char-img-wrap"><img src="assets/works/new-work-01.webp" alt="TKing 星河梦游插画" /><span class="role-badge">梦境时刻</span></div>
+          <figcaption><span>星河梦游</span><small>晚安 · 星星与梦境</small></figcaption>
+          <template class="char-detail-data">
+            <div class="char-image" data-label="星河梦游" data-src="assets/works/new-work-01.webp"></div>
+            <div class="char-field" data-label="画面设定">画面以星河、星星和柔软的角色姿态表现安静的梦境时刻。</div>
+            <div class="char-field" data-label="氛围印象">温柔、放松，像睡前收藏的一页小小幻想。</div>
+            <div class="char-field" data-label="收藏关键词">TKing / 手绘插画 / 角色日常 / 温柔幻想</div>
+            <div class="char-slogan">愿每一个梦都闪闪发光。</div>
+          </template>
+        </figure>
+        <figure class="card portrait char-card" data-behind="角色在花朵、甜点和柔软抱枕之间享受悠闲时光，整体采用奶油橙、淡粉与浅蓝色调。">
+          <div class="char-img-wrap"><img src="assets/works/new-work-02.webp" alt="TKing 甜甜午后插画" /><span class="role-badge">悠闲日常</span></div>
+          <figcaption><span>甜甜午后</span><small>小憩 · 花朵与甜甜圈</small></figcaption>
+          <template class="char-detail-data">
+            <div class="char-image" data-label="甜甜午后" data-src="assets/works/new-work-02.webp"></div>
+            <div class="char-field" data-label="画面设定">花朵、甜甜圈与抱枕组成轻松的生活场景，突出角色可爱又自在的一面。</div>
+            <div class="char-field" data-label="氛围印象">明亮、慵懒，带着午后晒太阳的松弛感。</div>
+            <div class="char-field" data-label="收藏关键词">TKing / 手绘插画 / 角色日常 / 温柔幻想</div>
+            <div class="char-slogan">今天也要慢慢来。</div>
+          </template>
+        </figure>
+        <figure class="card portrait char-card" data-behind="角色站在醒目的粉色星形背景前，周围搭配手写涂鸦文字与星星装饰，画面充满俏皮的表达感。">
+          <div class="char-img-wrap"><img src="assets/works/new-work-03.webp" alt="TKing 粉色涂鸦角色插画" /><span class="role-badge">个性表达</span></div>
+          <figcaption><span>就是这样</span><small>角色宣言 · 粉色涂鸦</small></figcaption>
+          <template class="char-detail-data">
+            <div class="char-image" data-label="就是这样" data-src="assets/works/new-work-03.webp"></div>
+            <div class="char-field" data-label="画面设定">粉色放射背景、手写字与夸张符号共同形成海报式构图。</div>
+            <div class="char-field" data-label="氛围印象">活泼、自信，有一点调皮的宣言感。</div>
+            <div class="char-field" data-label="收藏关键词">TKing / 手绘插画 / 角色日常 / 温柔幻想</div>
+            <div class="char-slogan">按照自己的节奏闪耀。</div>
+          </template>
+        </figure>
+        <figure class="card portrait char-card" data-behind="角色举起两只可爱的甜点伙伴，搭配彩色符号、爱心和手绘装饰，呈现温暖热闹的陪伴感。">
+          <div class="char-img-wrap"><img src="assets/works/new-work-04.webp" alt="TKing 与甜点伙伴插画" /><span class="role-badge">伙伴时光</span></div>
+          <figcaption><span>甜点伙伴</span><small>小熊 · 分享快乐</small></figcaption>
+          <template class="char-detail-data">
+            <div class="char-image" data-label="甜点伙伴" data-src="assets/works/new-work-04.webp"></div>
+            <div class="char-field" data-label="画面设定">甜点造型伙伴与角色共同构成画面中心，周围的彩色符号增加手帐贴纸般的趣味。</div>
+            <div class="char-field" data-label="氛围印象">热闹、亲近，像和朋友分享甜点的快乐瞬间。</div>
+            <div class="char-field" data-label="收藏关键词">TKing / 手绘插画 / 角色日常 / 温柔幻想</div>
+            <div class="char-slogan">喜欢的快乐，要和伙伴一起分享。</div>
+          </template>
+        </figure>
+      </div>
+      <p class="note">点击角色卡片可查看多张作品图、角色视觉信息、色卡与创作花絮。角色档案为奇想世界中的艺术化设定。</p>
+    </section>
+
+    <section id="video" class="section">
+      <div class="section-head tk-retired-banner" hidden aria-hidden="true">
+        <div class="section-banner" id="bannerVideo">
+          <img src="assets/works/comic-pain.webp" alt="漫画故事作品" />
+          <div class="banner-shade"></div>
+          <div class="banner-title"><span class="num">04</span><h2>动态故事</h2><p>MOTION & STORY · 让角色从画面中继续讲故事</p></div>
+          <button class="banner-replace" type="button" data-banner="bannerVideo">✎ 替换头图</button>
+          <input class="banner-file" type="file" accept="image/*" data-banner="bannerVideo" hidden />
+        </div>
+      </div>
+      <div class="about-me-video" id="aboutMeStage">
+        <div class="about-me-atmosphere" aria-hidden="true"></div>
+        <div class="about-me-player">
+          <video id="aboutMeVideo" controls playsinline preload="metadata" poster="assets/video/about-me-poster.jpg" aria-label="Welcome to TKing · 动态故事">
+            <!-- About Me: externally hosted promotional video. -->
+            <source id="aboutMeSource" src="https://res.cloudinary.com/bh44iblx/video/upload/cd0673d76006b0e7de4dc7f39e57241d.mp4" type="video/mp4">
+            当前浏览器不支持内嵌视频播放。
+          </video>
+        </div>
+        <div class="about-me-edge-fog" aria-hidden="true"></div>
+        <div class="about-me-data-rain" aria-hidden="true">
+          <div class="about-me-code-bank about-me-code-left"></div>
+          <div class="about-me-code-bank about-me-code-right"></div>
+        </div>
+        <button class="about-me-big-play" type="button" id="aboutMeBigPlay" aria-label="播放视频" hidden><span aria-hidden="true">▶</span></button>
+        <div class="about-me-bottom">
+          <div class="about-me-caption">
+            <p class="eyebrow"></p>
+            <h3>WELCOME TO TKING</h3>
+            <p></p>
+          </div>
+          <div class="about-me-controls" id="aboutMeControls" role="group" aria-label="视频播放控制" hidden>
+            <button type="button" id="aboutMePlay" aria-label="播放视频" title="播放视频"><span aria-hidden="true">▶</span></button>
+            <span class="about-me-time" id="aboutMeTime">00:00 / 00:40</span>
+            <input type="range" id="aboutMeSeek" aria-label="视频播放进度" min="0" max="40" value="0" step="0.01">
+            <button type="button" id="aboutMeMute" aria-label="静音" title="静音"><span aria-hidden="true">♪</span></button>
+            <input type="range" id="aboutMeVolume" aria-label="音量" min="0" max="1" value="1" step="0.05">
+            <button type="button" id="aboutMeFullscreen" aria-label="全屏播放" title="全屏播放"><span aria-hidden="true">⛶</span></button>
+            <span class="about-me-play-status" id="aboutMeStatus" role="status"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="section contact-section">
+      <div class="author-contact">
+        <h3>写信给收藏馆</h3><p>感谢你来参观 TKing 的小小世界。</p>
+        <ul><li>作者：<strong>TKing</strong></li></ul>
+      </div>
+    </section>
+  </main>
+  <footer><p>✦ TKing · 奇想收藏馆 ✦</p><p class="small">A little world, a lot of lovely moments.</p></footer>
+
+  <button class="theme-switch" id="themeSwitch" type="button" role="switch" aria-label="切换独立模式" aria-checked="false" title="切换正常模式和红黑模式">
+    <span class="theme-switch-track" aria-hidden="true"><span class="theme-switch-thumb"></span></span>
+    <span class="theme-switch-label">正常模式</span>
+  </button>
+  <button class="ui-toggle" id="uiToggle" aria-expanded="false">✦ UI 设置</button>
+  <aside class="ui-panel" id="uiPanel" hidden>
+    <div class="ui-panel-head"><h3>UI 风格化</h3><button class="ui-x" id="uiClose" aria-label="关闭">×</button></div>
+    <p class="ui-hint">选自己的图片，在当前模式独立保存。</p>
+    <label class="ui-field">站点 Logo<input type="file" data-target="logo" accept="image/*" /></label>
+    <label class="ui-field">首屏背景<input type="file" data-target="hero" accept="image/*" /></label>
+    <label class="ui-field">世界设定头图<input type="file" data-target="bannerWorld" accept="image/*" /></label>
+    <label class="ui-field tk-retired-banner" hidden>角色档案头图<input type="file" data-target="bannerCharacters" accept="image/*" /></label>
+    <label class="ui-field">动态故事头图<input type="file" data-target="bannerVideo" accept="image/*" /></label>
+    <label class="ui-field">主强调色<input type="color" data-color="--gold" value="#d47e91" /></label>
+    <div class="ui-text-tools">
+      <button type="button" id="textEditButton" class="ui-reset">✎ 编辑网站文字</button>
+      <button type="button" id="textSaveButton" class="ui-reset" hidden>保存文字</button>
+      <button type="button" id="textCancelButton" class="ui-reset" hidden>取消修改</button>
+    </div>
+    <button class="ui-reset" id="uiReset">恢复默认</button>
+    <p class="ui-foot">图片会自动压缩并保存在浏览器 IndexedDB 中。建议仍保留原图备份；储存空间取决于浏览器和电脑可用空间。</p>
+  </aside>
+
+  <div id="charModal" class="char-modal" hidden role="dialog" aria-modal="true" aria-label="角色线索档案">
+    <button class="char-modal-close" aria-label="关闭">×</button>
+    <div class="char-modal-panel character-case-panel">
+      <div class="char-modal-media case-board">
+        <div class="case-board-surface">
+          <div class="archive-folder-back" aria-hidden="true"></div><div class="archive-folder-pocket" aria-hidden="true"></div><div class="archive-folder-fastener" aria-hidden="true"></div>
+          <div class="case-paper case-paper-back" aria-hidden="true"></div>
+          <div class="case-paper case-paper-grid" aria-hidden="true"></div>
+          <div class="case-paper case-paper-lines" aria-hidden="true"></div>
+          <div class="case-clip" aria-hidden="true"></div>
+          <div class="case-paper case-note"><span class="case-note-kicker">TKing · <span id="caseFileNumber">角色档案</span></span><strong id="caseBoardName"></strong><span id="caseBoardRole"></span></div>
+          <button class="case-photo case-context case-context-top" type="button" data-case-src="assets/works/character-lineup.webp" data-case-cap="角色形象展示"><img src="assets/works/character-lineup.webp" alt="角色形象展示"><span>角色形象</span></button>
+          <button class="case-photo case-context case-context-bottom" type="button" data-case-src="assets/works/relations-board.webp" data-case-cap="角色与主题关系图"><img src="assets/works/relations-board.webp" alt="角色与主题关系图"><span>角色关系</span></button>
+          <div class="case-main-paper">
+            <div class="case-main-heading"><span>CHARACTER ARCHIVE</span><span>✦</span></div>
+            <div id="charImgTabs" class="char-img-tabs"></div>
+            <button type="button" class="case-main-image-button" id="caseMainZoom" aria-label="放大当前角色图片"><img id="charModalImg" class="char-modal-img" src="" alt=""></button>
+            <p id="charImgLabel" class="char-img-label"></p>
+            <div id="charColorStrip" class="char-color-strip" hidden></div>
+          </div>
+          <div class="case-paper case-clue"><span id="caseClueLabel"></span><p id="caseClueText"></p></div>
+          <div class="case-thread-layer" aria-hidden="true"><i class="case-thread thread-one"></i><i class="case-thread thread-two"></i><i class="case-thread thread-three"></i><i class="case-thread thread-four"></i></div>
+        </div>
+      </div>
+      <div class="char-modal-side case-profile">
+        <div class="archive-profile-tab">角色调查记录</div><div class="archive-profile-holes" aria-hidden="true"></div>
+        <div class="case-profile-photo"><button type="button" id="caseProfileZoom" aria-label="放大当前角色图片"><img id="caseProfileImg" src="" alt=""></button></div>
+        <h3 id="charModalName"></h3><p id="charModalRole" class="char-modal-role"></p>
+        <div class="char-slogan-row"><blockquote id="charSlogan" class="char-slogan" hidden></blockquote><div id="charVoiceWrap" class="char-voice-wrap" hidden><button id="charVoiceBtn" class="char-voice-btn" type="button">▶ 听角色的声音</button><audio id="charVoiceAudio" preload="none"></audio></div></div>
+        <div id="charInfoTabs" class="char-info-tabs"></div><div id="charInfoBody" class="char-info-body"></div><p id="caseEditStatus" class="case-edit-status" role="status"></p>
+        <details class="work-behind" id="charBehind" hidden><summary class="work-behind-label">✦ 创作花絮</summary><p class="work-behind-text" id="charBehindText"></p></details>
+        <button type="button" id="caseNextClue" class="case-investigate">调查下一条线索 <span>↗</span></button>
+      </div>
+    </div>
+  </div>
+  <div id="lightbox" class="lightbox" role="dialog" aria-label="原画预览" hidden>
+    <button class="lightbox-close" aria-label="关闭">×</button><img id="lightbox-img" src="" alt="" />
+    <div class="lightbox-info"><p id="lightbox-cap"></p><p id="lightbox-desc" class="lightbox-desc" hidden></p><div id="lightbox-keywords" class="lightbox-keywords" hidden></div>
+      <details class="work-behind" id="lightboxBehind" hidden><summary class="work-behind-label">✦ 创作花絮</summary><p class="work-behind-text" id="lightboxBehindText"></p></details>
+    </div>
+  </div>
+  <div class="magnet-detail-overlay" id="magnetDetailOverlay" hidden aria-label="角色磁铁介绍">
+    <div class="magnet-detail-panel">
+      <button type="button" class="magnet-detail-close" id="magnetDetailClose" aria-label="关闭介绍">×</button>
+      <div class="magnet-detail-art-wrap">
+        <div class="case-board-surface magnet-case-board">
+          <div class="archive-folder-back" aria-hidden="true"></div><div class="archive-folder-pocket" aria-hidden="true"></div><div class="archive-folder-fastener" aria-hidden="true"></div>
+          <div class="case-paper case-paper-back" aria-hidden="true"></div><div class="case-paper case-paper-grid" aria-hidden="true"></div><div class="case-paper case-paper-lines" aria-hidden="true"></div><div class="case-clip" aria-hidden="true"></div>
+          <div class="case-paper case-note"><span class="case-note-kicker">TKing · 角色档案</span><strong>中心角色</strong><span>角色磁铁收藏</span></div>
+          <div class="case-photo case-context-top magnet-context"><img src="assets/works/character-lineup.webp" alt="角色形象展示"><span>角色形象</span></div>
+          <div class="case-main-paper magnet-case-main"><div class="magnet-detail-kicker">TKING · LITTLE ARCHIVE</div><img class="magnet-detail-art" id="magnetDetailImage" src="assets/works/relations-board.webp" alt="TKing 中心角色图片" /><div class="magnet-detail-caption">TKing · 中心角色 / THE MAIN CHARACTER</div></div>
+          <div class="case-thread-layer" aria-hidden="true"><i class="case-thread thread-one"></i><i class="case-thread thread-two"></i><i class="case-thread thread-four"></i></div>
+        </div>
+      </div>
+      <section class="magnet-detail-writing">
+        <div class="magnet-detail-heading">
+          <span>✦ MAGNET STORY</span>
+          <small>专属收藏介绍</small>
+        </div>
+        <div class="magnet-detail-editor" id="magnetDetailText" contenteditable="true" role="textbox" aria-label="编辑磁铁介绍" aria-multiline="true" data-placeholder="在这里写下这枚角色磁铁的介绍、灵感与收藏故事……"></div>
+        <div class="magnet-detail-savebar">
+          <span id="magnetDetailSaveStatus" aria-live="polite">内容会自动保存在当前浏览器</span>
+          <button type="button" id="magnetDetailSave">保存介绍</button>
+        </div>
+        <p class="magnet-detail-foot">内容按这张图片独立保存，关闭或刷新后仍会保留。</p>
+      </section>
+    </div>
+  </div>
+  <div class="work-flip-overlay tk-spot-ticket" id="workFlipOverlay" hidden role="dialog" aria-modal="true" aria-label="票根聚光阅读">
+    <div class="tk-ticket-light" aria-hidden="true"><i></i></div>
+    <button class="tk-ticket-close" type="button" id="workFlipClose" aria-label="关闭票根">×</button>
+    <div class="tk-ticket-focus-card" id="workFlipCard">
+      <div class="tk-ticket-floating-paper">
+        <div class="tk-ticket-art-paper">
+          <img id="workFlipImage" src="" alt="作品预览" />
+          <div class="tk-ticket-art-caption" id="workFlipCaption"></div>
+        </div>
+        <button type="button" class="tk-ticket-stub tk-focus-stub" id="tkFocusTear" aria-label="按住向下拖动撕取票根；键盘可按回车撕取">
+          <span class="tk-stub-copy"><strong>按住向下拉</strong><small>TEAR TO OPEN</small></span><i class="tk-stub-barcode" aria-hidden="true"></i><i class="tk-stub-arrow" aria-hidden="true">↓</i>
+        </button>
+      </div>
+    </div>
+    <section class="tk-ticket-story" id="workFlipBack" hidden aria-label="作品故事">
+      <div class="tk-ticket-story-float">
+        <div class="tk-ticket-story-title" id="tkTicketStoryTitle"></div>
+        <div class="tk-ticket-story-text" id="workFlipText" contenteditable="true" role="textbox" aria-multiline="true" aria-label="编辑作品故事" data-placeholder="在此写下这张作品的故事……"></div>
+        <div class="tk-ticket-story-controls"><span id="flipSaveStatus" aria-live="polite">文字独立保存</span><button type="button" id="flipSaveButton">保存故事</button></div>
+      </div>
+    </section>
+  </div>
+  <div class="archive-dialog" id="worldNotebookOverlay" hidden aria-modal="true" role="dialog" aria-label="世界档案与便签">
+    <div class="archive-journal">
+      <div class="archive-journal-head"><div><span>WORLD ARCHIVE / NOTES</span><h2>世界档案便签</h2></div>
+      <button type="button" id="worldNotebookClose" class="archive-return">返回地图 <kbd>ESC</kbd></button></div>
+      <div class="archive-journal-grid">
+        <aside class="archive-note-column">
+          <p class="archive-note-hint">选择便签标题切换档案 · 点击正文编辑</p>
+          <div class="archive-note-layout">
+            <section class="archive-edit-note"><button type="button" data-notebook-page="0" class="is-current">地理</button><textarea data-note="0" aria-label="地理便签" placeholder="写下你的世界设定…"></textarea></section>
+            <section class="archive-edit-note"><button type="button" data-notebook-page="1" >生物</button><textarea data-note="1" aria-label="生物便签" placeholder="写下你的世界设定…"></textarea></section>
+            <section class="archive-edit-note"><button type="button" data-notebook-page="2" >魔法</button><textarea data-note="2" aria-label="魔法便签" placeholder="写下你的世界设定…"></textarea></section>
+            <section class="archive-edit-note"><button type="button" data-notebook-page="3" >科技</button><textarea data-note="3" aria-label="科技便签" placeholder="写下你的世界设定…"></textarea></section>
+            <section class="archive-edit-note"><button type="button" data-notebook-page="4" >文化</button><textarea data-note="4" aria-label="文化便签" placeholder="写下你的世界设定…"></textarea></section>
+            <section class="archive-edit-note"><button type="button" data-notebook-page="5" >形而上</button><textarea data-note="5" aria-label="形而上便签" placeholder="写下你的世界设定…"></textarea></section>
+          </div>
+          <p class="note-save-status" aria-live="polite">文字自动保存在当前浏览器</p>
+        </aside>
+        <article class="archive-record" id="notebookContent">
+          <div class="archive-record-top"><span id="notebookKicker">01 / PLACE · 地理</span><b id="notebookPageNumber">01 / 06</b></div>
+          <h2 id="notebookTitle">故事发生在哪里？</h2>
+          <p id="notebookLead">以现实电竞生活为起点，虚构的奇想城市串联私人卧室、俱乐部训练基地与比赛赛场。</p>
+          <figure class="archive-record-photo"><img id="notebookImage" src="assets/scenes/pixel-city-map.png" alt="奇想城市场景地图"><figcaption id="notebookImageCaption">PLACE · PIXEL CITY MAP</figcaption></figure>
+          <p id="notebookPrompt" class="archive-record-prompt">沿着记忆地图，进入日常与赛场两种场景。</p>
+          <div class="submission-scene-strip" id="notebookSceneStrip" aria-label="像素场景概念设计">
+            <a href="assets/scenes/tking-bedroom.png" target="_blank" rel="noopener"><img src="assets/scenes/tking-bedroom.png" alt="磁铁卧室场景设定"><span>磁铁卧室</span></a>
+            <a href="assets/scenes/club-training-base.png" target="_blank" rel="noopener"><img src="assets/scenes/club-training-base.png" alt="俱乐部训练基地场景设定"><span>训练基地</span></a>
+            <a href="assets/scenes/esports-arena.png" target="_blank" rel="noopener"><img src="assets/scenes/esports-arena.png" alt="电竞赛场设计"><span>比赛赛场</span></a>
+          </div>
+          <div class="archive-record-nav"><button type="button" id="notebookPrev">上一地区</button><span id="notebookDots">● ○ ○ ○ ○ ○</span><button type="button" id="notebookNext">下一地区</button></div>
+        </article>
+      </div>
+    </div>
+  </div>
+  <div class="race-pick-overlay" id="racePickOverlay" role="dialog" aria-modal="true" aria-label="战队排名档案" hidden>
+    <button type="button" id="racePickClose" class="race-pick-close" aria-label="关闭战队卡牌" title="关闭">×</button>
+    <div class="race-pick-fan" id="racePickFan" aria-label="战队排名"></div>
+    <div class="dossier-postcard" id="dossierPostcard" hidden role="dialog" aria-modal="true" aria-label="立体学生卡">
+      <button class="postcard-close" id="postcardClose" type="button" aria-label="放回学生卡">×</button>
+      <div class="postcard-lift" id="postcardLift">
+        <div class="postcard-turn" id="postcardTurn" data-face="front">
+          <div class="postcard-face postcard-front id-card-face">
+            <div class="id-photo-side"><button type="button" id="idPhotoButton" aria-label="更换证件照片"><img id="idPhoto" alt="证件照片" hidden><span id="idPhotoHint">＋<small>导入证件照片</small></span></button><input type="file" id="idPhotoFile" accept="image/*" hidden></div>
+            <div class="id-info"><header class="id-header"><input class="id-field id-school" data-id-field="school" aria-label="学校或机构名称" value="磁铁king" autocomplete="off"><input class="id-field id-type" data-id-field="type" aria-label="学生信息" value="选手信息" autocomplete="off"></header><div class="id-row"><input class="id-field id-label" data-id-field="nameLabel" aria-label="NAME / 名字" value="NAME / 名字" autocomplete="off"><input class="id-field id-value" data-id-field="name" aria-label="TKing / 磁铁" value="TKing / 陈逸朗" autocomplete="off"></div><div class="id-row"><input class="id-field id-label" data-id-field="classLabel" aria-label="CLASS / 班级" value="CLASS / 队伍" autocomplete="off"><input class="id-field id-value" data-id-field="class" aria-label="自由编辑" value="成都gg" autocomplete="off"></div><div class="id-grade"><input class="id-field id-grade-circle" data-id-field="grade" aria-label="等级" value="A" autocomplete="off"><input class="id-field id-grade-label" data-id-field="gradeLabel" aria-label="等级" value="MVP — 5" autocomplete="off"><input class="id-field id-code" data-id-field="code" aria-label="等级标记" value="› › › › ›  ✦" autocomplete="off"></div><div class="id-checks"><label><input type="checkbox" data-id-field="check1" checked><input class="id-field " data-id-field="checkLabel1" aria-label="在校学生" value="在役选手" autocomplete="off"></label><label><input type="checkbox" data-id-field="check2"><input class="id-field " data-id-field="checkLabel2" aria-label="是否走读" value="退役选手" autocomplete="off"></label></div><div class="id-footer"><div class="id-sign"><input class="id-field id-label" data-id-field="signLabel" aria-label="签名：" value="签名：" autocomplete="off"><input class="id-field id-signature" data-id-field="signature" aria-label="TKing" value="TKing" autocomplete="off"></div><div class="id-number"><input class="id-field id-number-value" data-id-field="number" aria-label="证件编号" value="1015" autocomplete="off"><input class="id-field id-english" data-id-field="english" aria-label="英文标识" value="STUDENT CARD" autocomplete="off"></div></div><span class="postcard-status" id="postcardStatus" role="status"></span></div>
+          </div>
+          <div class="postcard-face postcard-back letter-face"><header class="postcard-back-header"><span>POST CARD</span><small>TKING · LITTLE MEMORIES</small></header><div class="postcard-back-body"><div class="postcard-writing"><textarea id="playerLetter" aria-label="明信片正文" placeholder="在这里写下想说的话……"></textarea><span class="postcard-status" id="letterStatus"></span></div><div class="postcard-address"><div class="postcard-stamp">✦</div><div class="postcard-postmark">TKING<br>1015</div><textarea id="playerAddress" aria-label="明信片寄语或署名" placeholder="TO / FROM"></textarea></div></div></div>
+        </div>
+      </div>
+      <div class="postcard-controls"><span>拖动学生卡 · 自由翻转</span><button id="postcardFlip" type="button" aria-pressed="false">翻到背面</button></div>
+    </div>
+
+  </div>
+
+  <div class="fog-writing" id="fogWriting" hidden role="dialog" aria-modal="true" aria-label="在雾气上写下你的弹幕">
+    <div class="fog-glass-surface" id="fogGlassSurface">
+      <canvas id="fogCondensation" aria-hidden="true"></canvas>
+    </div>
+    <svg class="fog-writing-defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><mask id="fogClearMask" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" mask-type="luminance"><rect id="fogMaskBase" fill="white"/><g id="fogMaskStrokes" fill="none" stroke="black" stroke-linecap="round" stroke-linejoin="round"/></mask></defs></svg>
+    <svg class="fog-wet-writing" id="fogWetWriting" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><g id="fogWetStrokes" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <button type="button" class="fog-writing-close" id="fogWritingClose" aria-label="结束雾气书写" title="结束书写">×</button>
+    <span class="fog-screen-reader" id="fogReadout" aria-live="polite"></span>
+  </div>
+  <dialog id="collectionChat" class="collection-chat"><div class="cc-rail"><b>✦</b><span>TKing</span><span>♡</span><span>✉</span><span>☆</span></div><aside class="cc-list"><strong>消息 / MESSAGE</strong><div id="ccContacts"></div></aside><section class="cc-main"><header><div><strong id="ccName"></strong><small>● 在线 · 模拟对话</small></div><button id="ccClose" aria-label="关闭">×</button></header><div id="ccMessages" class="cc-messages"></div><form id="ccForm"><input id="ccInput" placeholder="请输入…" autocomplete="off"><button>发送 ↗</button></form><div class="cc-options"><button type="button">你好 ♡</button><button type="button">今天过得怎么样？</button></div></section></dialog>
+<script src="scene-transition.js"></script>
+<script src="script.js"></script>
+<script src="character-story-ui.js"></script>
+<script src="world-video.js"></script>
+<script src="about-me-immersive.js"></script>
+  <script src="fog-writing.js"></script>
+  <script src="console-game.js"></script>
+  <script src="city-map.js"></script>
+<dialog id="tkVoiceDialog" class="tk-voice-dialog" aria-labelledby="tkVoiceSpeaker">
+  <div class="tk-voice-screen">
+    <header class="tk-voice-top">
+      <span class="tk-voice-record"><i></i> 录音档案</span>
+      <div class="tk-voice-actions">
+        <button type="button" id="tkVoiceEdit">✎ 编辑旁白</button>
+        <button type="button" id="tkVoiceClose" aria-label="关闭录音">×</button>
+      </div>
+    </header>
+    <div class="tk-voice-center">
+      <div class="tk-voice-copy">
+        <h2 id="tkVoiceSpeaker"></h2>
+        <div id="tkVoiceNarration" class="tk-voice-narration"></div>
+      </div>
+      <canvas id="tkVoiceWave" class="tk-voice-wave" role="img" aria-label="模拟持续波动的录音声波"></canvas>
+    </div>
+    <form class="tk-voice-editor" id="tkVoiceEditor" hidden>
+      <label for="tkVoiceTitleInput">说话人</label>
+      <input id="tkVoiceTitleInput" maxlength="64" autocomplete="off">
+      <label for="tkVoiceTextInput">旁白文字</label>
+      <textarea id="tkVoiceTextInput" maxlength="1000" rows="5"></textarea>
+      <div class="tk-voice-editor-actions"><span id="tkVoiceStatus" role="status"></span><button type="button" id="tkVoiceCancel">取消</button><button type="submit" id="tkVoiceSave">保存</button></div>
+    </form>
+  </div>
+</dialog>
+<script src="panel-position.js"></script>
+<script src="voice-recorder.js"></script>
+<div id="tkScarletWebs" class="tk-scarlet-cobwebs" aria-hidden="true"><canvas width="720" height="520"></canvas><canvas width="720" height="520"></canvas></div>
+<script>
+(() => {
+ const layer=document.getElementById('tkScarletWebs'), stage=document.querySelector('#scenes .collection-desk-stage');
+ if(!layer||!stage)return;
+ // Fine, irregular silks: render once, never animate or intercept the page.
+ function drawWeb(canvas,seed){
+  const c=canvas.getContext('2d');const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+  function strand(a,b,bend,alpha,width){const dx=b[0]-a[0],dy=b[1]-a[1];c.beginPath();c.moveTo(...a);c.quadraticCurveTo((a[0]+b[0])/2-dy*bend,(a[1]+b[1])/2+dx*bend,...b);c.strokeStyle='rgba(232,96,113,'+alpha+')';c.lineWidth=width;c.stroke();}
+  function web(cx,cy,rx,ry,n,offset){
+   const rays=Array.from({length:n},(_,i)=>{const a=offset+i*Math.PI*2/n+(rand()-.5)*.20,r=.78+rand()*.32;return [Math.cos(a)*rx*r,Math.sin(a)*ry*r]});
+   for(const v of rays){strand([cx,cy],[cx+v[0],cy+v[1]],(rand()-.5)*.05,.52+rand()*.33,1+rand()*1.15);}
+   const at=(v,t)=>[cx+v[0]*t,cy+v[1]*t];
+   for(let j=1;j<=8;j++){let t=j/8;for(let i=0;i<n;i++){if(j>4&&rand()<.15)continue;let a=at(rays[i],t*(.92+rand()*.1)),b=at(rays[(i+1)%n],t*(.92+rand()*.1));strand(a,b,-.16-rand()*.13,(.50+rand()*.31)*(1-t*.42),.78+rand()*.65);}}
+  }
+  c.clearRect(0,0,canvas.width,canvas.height);c.lineCap='round';web(105,66,520,405,14,.17);web(14,255,250,242,10,.63);web(377,1,275,198,11,.05);
+  for(let i=0;i<9;i++){let x=rand()*520,y=rand()*260;strand([x,0],[x*.35+rand()*70,y+130],(rand()-.5)*.14,.22+rand()*.24,.8);}
+ }
+ layer.querySelectorAll('canvas').forEach((c,i)=>drawWeb(c,427+i*381));
+ let frame=0;
+ function sync(){frame=0;if(document.documentElement.dataset.theme!=='scarlet')return;
+ const r=stage.getBoundingClientRect();Object.assign(layer.style,{left:r.left+scrollX+'px',top:r.top+scrollY+'px',width:r.width+'px',height:r.height+'px'});
+ }
+ function schedule(){if(!frame)frame=requestAnimationFrame(sync);}
+ if(window.ResizeObserver){const ro=new ResizeObserver(schedule);[stage,document.body,document.querySelector('main')].filter(Boolean).forEach(x=>ro.observe(x));}
+ window.addEventListener('resize',schedule,{passive:true});window.addEventListener('load',schedule);
+ window.addEventListener('tking:themechange',sync);document.fonts?.ready.then(schedule);schedule();
+})();
+</script>
+</body>
+</html>
